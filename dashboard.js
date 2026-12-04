@@ -7,6 +7,7 @@
 const REPORTS = [
   {id:"social",title:"Social media performance",file:"social.html",group:"marketing",icon:"◉",description:"Thailand and India reach, engagements, video views and content insights."},
   {id:"ads",title:"Meta advertising",file:"ads.html",group:"marketing",icon:"↗",description:"Thailand and India media spend, tracked outcomes and campaign recommendations."},
+  {id:"automated-campaigns",title:"Automated campaigns",file:"automated-campaigns.html",group:"marketing",icon:"⚙",live:true,description:"Thailand and India automated campaign registry, performance, ad sets, ads and video IDs."},
   {id:"listening",title:"Customer sentiment",file:"listening.html",group:"customer",icon:"♡",description:"Guest review ratings, customer feedback themes and service opportunities."},
   {id:"inquiry",title:"Customer inquiries",file:"inquiry.html",group:"customer",icon:"☷",description:"Inquiry volume, channel mix and the questions guests ask most."},
   {id:"competitor",title:"Competitor benchmark",file:"competitor.html",group:"market",icon:"◎",description:"Visibility, reviews and competitive benchmarking with coverage checks."},
@@ -142,6 +143,7 @@ function renderWatchlist(){
   ).join("");
 }
 function summarize(id){
+  if(REPORTS.find(r=>r.id===id)?.live)return "Open live report";
   const d=state.data[id];if(!d)return "Unable to read snapshot";
   if(id==="social")return (d.markets||[]).map(m=>m.reach?m.name+": "+short(m.reach)+" reach":null).filter(Boolean).join(" · ")||"Metrics unavailable";
   if(id==="ads")return (d.markets||[]).map(m=>m.spend?m.name+": "+m.spend:null).filter(Boolean).join(" · ")||"Metrics unavailable";
@@ -154,6 +156,7 @@ function summarize(id){
   return "View details";
 }
 function periodFor(id){
+  if(REPORTS.find(r=>r.id===id)?.live)return "Live API · select period in report";
   const d=state.data[id];
   return d?.period||"Report snapshot · period unavailable";
 }
@@ -170,7 +173,8 @@ async function loadData(force=false){
   state.loading=true;
   $("#sync-label").textContent="Reading source reports…";
   $("#refresh-data").disabled=true;
-  const results=await Promise.all(REPORTS.map(async r=>{
+  const snapshots=REPORTS.filter(r=>!r.live);
+  const results=await Promise.all(snapshots.map(async r=>{
     try {
       const response=await fetch(r.file+(force?"?v="+Date.now():""),{cache:force?"no-store":"default"});
       if(!response.ok)throw new Error("HTTP "+response.status);
@@ -186,7 +190,7 @@ async function loadData(force=false){
   }
   state.loading=false;
   $("#refresh-data").disabled=false;
-  $("#connected-count").textContent=(REPORTS.length-failed.length)+" of "+REPORTS.length+" report snapshots read";
+  $("#connected-count").textContent=(snapshots.length-failed.length)+" of "+snapshots.length+" report snapshots read · "+(REPORTS.length-snapshots.length)+" live report";
   $("#sync-label").textContent=failed.length?failed.length+" report(s) unavailable":"Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   renderOverview();
   const active=routeId();if(active!=="overview")$("#report-period").textContent=periodFor(active);
@@ -208,7 +212,7 @@ function route(){
   $("#report-description").textContent=found.description;
   $("#report-category").textContent=(found.group==="marketing"?"GROWTH & MARKETING":found.group==="customer"?"CUSTOMER INTELLIGENCE":"MARKET & SALES")+" / FULL REPORT";
   $("#report-period").textContent=periodFor(id);
-  $("#open-report").href=found.file;
+  $("#open-report").href=found.live?"index.html#"+found.id:found.file;
   const viewer=$("#report-viewer");
   if(viewer.getAttribute("src")!==found.file)viewer.src=found.file;
   window.scrollTo({top:0});
