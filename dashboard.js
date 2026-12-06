@@ -10,6 +10,7 @@ const REPORTS = [
   {id:"automated-campaigns",title:"Automated campaigns",file:"automated-campaigns.html",group:"marketing",icon:"⚙",live:true,description:"Thailand and India automated campaign registry, performance, ad sets, ads and video IDs."},
   {id:"listening",title:"Customer sentiment",file:"listening.html",group:"customer",icon:"♡",description:"Guest review ratings, customer feedback themes and service opportunities."},
   {id:"inquiry",title:"Customer inquiries",file:"inquiry.html",group:"customer",icon:"☷",description:"Inquiry volume, channel mix and the questions guests ask most."},
+  {id:"visitor-survey",title:"Visitor survey",file:"visitor_survey.html",group:"customer",icon:"▥",description:"Survey responses, residence markets, discovery sources and reported ticket purchase channels."},
   {id:"competitor",title:"Competitor benchmark",file:"competitor.html",group:"market",icon:"◎",description:"Visibility, reviews and competitive benchmarking with coverage checks."},
   {id:"seller",title:"External ticket sellers",file:"seller.html",group:"market",icon:"▦",description:"Ticket distribution, reseller prices, marketplace availability and changes."},
   {id:"shopee",title:"Shopee performance",file:"shopee.html",group:"market",icon:"▤",description:"Marketplace sales, orders, conversion and operational improvement areas."},
@@ -86,12 +87,18 @@ function extractSeo(doc){
   const date=text(doc.querySelector(".meta-item"))||text(doc.querySelector("h3"));
   return{status:ranking.includes("does not appear in the top results")?"Not in tracked top results":"See report",period:date.replace(/^Report date:\s*/i,"")||"See full report"};
 }
+function extractVisitorSurvey(doc){
+  const get=label=>metric(doc,".metric",".metric-label",".metric-value",label);
+  const period=[...doc.querySelectorAll(".hero .meta span")].find(el=>text(el).startsWith("Reporting period:"));
+  return {responses:get("Survey responses"),market:get("Top residence market"),discovery:get("Top discovery source"),purchase:get("Top ticket channel"),period:text(period?.querySelector("strong"))||"See full report"};
+}
 function extract(id,doc){
   switch(id){
     case "social":return extractSocial(doc);
     case "ads":return extractAds(doc);
     case "listening":return extractListening(doc);
     case "inquiry":return extractInquiry(doc);
+    case "visitor-survey":return extractVisitorSurvey(doc);
     case "competitor":return extractCompetitor(doc);
     case "seller":return extractSeller(doc);
     case "shopee":case "lazada":return extractCommerce(doc);
@@ -149,6 +156,7 @@ function summarize(id){
   if(id==="ads")return (d.markets||[]).map(m=>m.spend?m.name+": "+m.spend:null).filter(Boolean).join(" · ")||"Metrics unavailable";
   if(id==="listening")return d.rating?d.rating+"/5 average rating":"Rating unavailable";
   if(id==="inquiry")return d.inquiries?short(d.inquiries)+" inquiries":"Inquiries unavailable";
+  if(id==="visitor-survey")return d.responses?d.responses+" responses"+(d.purchase?" · "+d.purchase+" top ticket channel":""):"Survey responses unavailable";
   if(id==="competitor")return d.coverage?d.coverage+" rankable competitors":"Benchmark coverage unavailable";
   if(id==="seller")return d.tracked?d.tracked+" tracked sources":"Seller coverage unavailable";
   if(id==="shopee"||id==="lazada")return d.revenue?"THB "+Number(d.revenue).toLocaleString("en-US",{maximumFractionDigits:0})+" revenue":"Revenue unavailable";
