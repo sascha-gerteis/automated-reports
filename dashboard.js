@@ -180,7 +180,7 @@ function renderLibrary(){
   const reports=REPORTS.filter(r=>state.filter==="all"||r.group===state.filter);
   $("#library-count").textContent=String(reports.length).padStart(2,"0");
   $("#report-grid").innerHTML=reports.map(r=>
-    '<a class="report-card" href="#'+r.id+'" data-route="'+r.id+'"><div class="report-card-top"><span class="report-icon">'+r.icon+'</span><span class="report-arrow">↗</span></div><h3>'+escapeHTML(r.title)+'</h3><p>'+escapeHTML(r.description)+'</p><div class="report-card-bottom"><span>'+escapeHTML(periodFor(r.id))+'</span><strong>'+escapeHTML(summarize(r.id))+'</strong></div></a>'
+    '<a class="report-card" href="'+(r.id==="website-sales"?r.file:"#"+r.id)+'" data-route="'+r.id+'"><div class="report-card-top"><span class="report-icon">'+r.icon+'</span><span class="report-arrow">↗</span></div><h3>'+escapeHTML(r.title)+'</h3><p>'+escapeHTML(r.description)+'</p><div class="report-card-bottom"><span>'+escapeHTML(periodFor(r.id))+'</span><strong>'+escapeHTML(summarize(r.id))+'</strong></div></a>'
   ).join("");
 }
 function renderOverview(){renderKPIs();renderHighlights();renderWatchlist();renderLibrary();}
@@ -249,8 +249,9 @@ document.addEventListener("click",event=>{
   const link=event.target.closest('a[data-route="website-sales"]');
   if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
-  if(location.hash==="#website-sales")route();
-  else location.hash="website-sales";
+  if(!REPORTS.some(r=>r.id==="website-sales")){location.assign("website_sales.html");return;}
+  if(location.hash!=="#website-sales")location.hash="website-sales";
+  route();
 });
 window.addEventListener("hashchange",route);
 route();loadData();
