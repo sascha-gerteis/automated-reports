@@ -15,7 +15,8 @@ const REPORTS = [
   {id:"seller",title:"External ticket sellers",file:"seller.html",group:"market",icon:"▦",description:"Ticket distribution, reseller prices, marketplace availability and changes."},
   {id:"shopee",title:"Shopee performance",file:"shopee.html",group:"market",icon:"▤",description:"Marketplace sales, orders, conversion and operational improvement areas."},
   {id:"lazada",title:"Lazada performance",file:"lazada.html",group:"market",icon:"▧",description:"Marketplace revenue, conversion, efficiency and advertising insights."},
-  {id:"seo",title:"SEO performance",file:"seo.html",group:"marketing",icon:"⌕",description:"Organic search visibility, keyword rankings and recommended SEO actions."}
+  {id:"seo",title:"SEO performance",file:"seo.html",group:"marketing",icon:"⌕",description:"Organic search visibility, keyword rankings and recommended SEO actions."},
+  {id:"website-sales",title:"Website sales & analytics",file:"website_sales.html",group:"marketing",icon:"▥",description:"GA4 tracked purchase revenue, website sessions, acquisition channels and tracking quality."}
 ];
 const state={data:{},filter:"all",loading:false};
 const $=sel=>document.querySelector(sel);
@@ -92,6 +93,11 @@ function extractVisitorSurvey(doc){
   const period=[...doc.querySelectorAll(".hero .meta span")].find(el=>text(el).startsWith("Reporting period:"));
   return {responses:get("Survey responses"),market:get("Top residence market"),discovery:get("Top discovery source"),purchase:get("Top ticket channel"),period:text(period?.querySelector("strong"))||"See full report"};
 }
+function extractWebsiteSales(doc){
+  const get=label=>metric(doc,"article.metric","small","strong",label);
+  const period=text(doc.querySelector("header p")).match(/Current:\s*(\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2})/)?.[1]||"See full report";
+  return {revenue:get("Net tracked purchase revenue"),purchases:get("Purchase events"),sessions:get("Website sessions"),period};
+}
 function extract(id,doc){
   switch(id){
     case "social":return extractSocial(doc);
@@ -103,6 +109,7 @@ function extract(id,doc){
     case "seller":return extractSeller(doc);
     case "shopee":case "lazada":return extractCommerce(doc);
     case "seo":return extractSeo(doc);
+    case "website-sales":return extractWebsiteSales(doc);
   }
   return {};
 }
@@ -161,6 +168,7 @@ function summarize(id){
   if(id==="seller")return d.tracked?d.tracked+" tracked sources":"Seller coverage unavailable";
   if(id==="shopee"||id==="lazada")return d.revenue?"THB "+Number(d.revenue).toLocaleString("en-US",{maximumFractionDigits:0})+" revenue":"Revenue unavailable";
   if(id==="seo")return d.status||"SEO status unavailable";
+  if(id==="website-sales")return d.revenue?d.revenue+" tracked revenue"+(d.purchases?" · "+d.purchases+" purchase events":""):"Revenue unavailable";
   return "View details";
 }
 function periodFor(id){
