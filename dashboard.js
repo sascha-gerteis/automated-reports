@@ -244,5 +244,13 @@ $("#reload-report").addEventListener("click",()=>{
   const id=routeId();const found=REPORTS.find(r=>r.id===id);if(found)$("#report-viewer").src=found.file+"?v="+Date.now();
 });
 $("#back-overview").addEventListener("click",()=>location.hash="#overview");
+// Explicitly handle the website sales entry, including repeat clicks.
+document.addEventListener("click",event=>{
+  const link=event.target.closest('a[data-route="website-sales"]');
+  if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(location.hash==="#website-sales")route();
+  else location.hash="website-sales";
+});
 window.addEventListener("hashchange",route);
 route();loadData();
