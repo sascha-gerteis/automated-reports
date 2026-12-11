@@ -47,7 +47,7 @@
     if (!dashboardLoaded) {
       dashboardLoaded = true;
       const script = document.createElement("script");
-      script.src = "dashboard.js";
+      script.src = "dashboard.js?v=20261211-website-sales-2";
       script.onerror = function () {
         shell.hidden = true;
         showSetupError("Could not load the dashboard. Please refresh the page.");
